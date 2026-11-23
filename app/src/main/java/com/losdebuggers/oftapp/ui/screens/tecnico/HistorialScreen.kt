@@ -17,7 +17,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -225,8 +224,7 @@ fun HistorialExamenesTecnicoScreen(
                                 text = filtro,
                                 fontSize = 11.sp,
                                 fontWeight = if (activo) FontWeight.Bold else FontWeight.Medium,
-                                maxLines = 1,
-                                softWrap = false
+                                maxLines = 1, softWrap = false
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
