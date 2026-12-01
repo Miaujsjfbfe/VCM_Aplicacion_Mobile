@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -32,14 +33,12 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
+import com.losdebuggers.oftapp.R
 import com.losdebuggers.oftapp.ui.theme.*
 import com.losdebuggers.oftapp.viewmodel.LoginViewModel
 
-/**
-- Login + Registro centrado en el paciente en una sola pantalla. Al autenticar, el ViewModel guarda la sesión
-
-- en SQLite y MainActivity reemplaza esta vista por Inicio.
- */
 @Composable
 fun LoginScreen(viewModel: LoginViewModel) {
     val ui by viewModel.ui.collectAsState()
@@ -63,13 +62,21 @@ fun LoginScreen(viewModel: LoginViewModel) {
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Surface(shape = CircleShape, color = Color.White, modifier = Modifier.size(72.dp)) {
-                    Icon(
-                        Icons.Default.Visibility,
-                        contentDescription = "OftApp",
-                        tint = ColorPrincipal,
-                        modifier = Modifier.padding(16.dp)
-                    )
+                Surface(
+                    shape = CircleShape,
+                    color = Color.White,
+                    modifier = Modifier.size(80.dp),
+                    shadowElevation = 6.dp
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Image(
+                            painter = painterResource(id = R.drawable.app_logo),
+                            contentDescription = "OftApp Logo",
+                            modifier = Modifier
+                                .size(64.dp)
+                                .padding(4.dp)
+                        )
+                    }
                 }
                 Spacer(Modifier.height(12.dp))
                 Text("OftApp", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.White)
@@ -107,7 +114,8 @@ fun LoginScreen(viewModel: LoginViewModel) {
                 } else {
                     Campo(
                         "Correo o RUT", ui.identificador, viewModel::onIdentificador, Icons.Default.Person,
-                        teclado = KeyboardType.Email
+                        teclado = KeyboardType.Email,
+                        modifier = Modifier.testTag("correo")
                     )
                 }
 
@@ -121,7 +129,8 @@ fun LoginScreen(viewModel: LoginViewModel) {
                     teclado = KeyboardType.Password,
                     esClave = true,
                     claveVisible = ui.claveVisible,
-                    onToggleClave = viewModel::toggleClaveVisible
+                    onToggleClave = viewModel::toggleClaveVisible,
+                    modifier = Modifier.testTag("clave")
                 )
 
                 // Mensaje de error
@@ -239,7 +248,8 @@ private fun Campo(
     placeholder: String? = null,
     esClave: Boolean = false,
     claveVisible: Boolean = false,
-    onToggleClave: () -> Unit = {}
+    onToggleClave: () -> Unit = {},
+    modifier: Modifier = Modifier
 ) {
     OutlinedTextField(
         value = valor,
@@ -263,7 +273,7 @@ private fun Campo(
         } else null,
         visualTransformation = if (esClave && !claveVisible) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(keyboardType = teclado),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = ColorSecundario,
