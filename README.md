@@ -1,13 +1,65 @@
-# 📱 OftApp - Portal Clínico Oftalmológico
+# 📱 OftApp - Portal Clínico Oftalmológico (Evaluación Final)
 
 Aplicación móvil desarrollada en **Jetpack Compose** y **Kotlin** para la gestión clínica oftalmológica, autenticación híbrida de usuarios, visualización interactiva de exámenes y recetas, síntesis de voz, accesibilidad universal, persistencia offline y arquitectura de microservicios.
 
 ---
 
-## 👥 Integrantes
+## 🔗 Enlace al Repositorio GitHub Público
+* **URL:** [https://github.com/Miaujsjfbfe/VCM_Aplicacion_Mobile](https://github.com/Miaujsjfbfe/VCM_Aplicacion_Mobile)
 
+## 👥 Integrantes
 * **Axel Levin**
 * **Paz Oyarzún**
+
+---
+
+## 📌 Resumen de Requisitos Académicos (Evaluación Final)
+
+### 1. Problemática
+La gestión clínica tradicional presenta fragmentación de registros, falta de accesibilidad visual para pacientes con baja visión, pérdida de datos ante desconexiones de red y ausencia de sincronización estandarizada entre microservicios y clientes móviles. **OftApp** resuelve estos desafíos integrando una aplicación móvil multiplataforma offline-first, un microservicio Spring Boot y estándares de accesibilidad WCAG 2.2 AA.
+
+### 2. Funcionalidades Principales
+* **Autenticación Híbrida y Roles:** Ingreso y registro con Insforge Auth en la nube y fallback a SQLite local (`OftDatabase`) para roles: *Tecnólogo/Técnico, Oftalmólogo, Paciente, Administrador*.
+* **Gestión de Exámenes y Recetas:** Consulta de estudios médicos detallados y descarga/compartición de documentos PDF.
+* **Centro de Notificaciones y Tiempo Real:** Modal interactivo con badge no leído, filtros y reloj digital dinámico (`RelojEnVivo`).
+
+### 3. Mejoras Aplicadas desde la Evaluación 3
+* **Visor de Informes PDF (`PdfRenderer`):** Renderizado multipágina de alta definición en el cliente.
+* **Imágenes Oftalmológicas Táctiles (Coil + Telephoto):** Zoom táctil (*pinch-to-zoom*) y desplazamiento 360° (*pan*) en retinografías, topografías y campimetrías.
+* **Accesibilidad Universal WCAG 2.2 AA y TextToSpeech (TTS):** Alto contraste, tipografía escalable, áreas táctiles de 48dp, TalkBack semántico y síntesis de voz interactiva con control de reproducción y detención.
+* **Persistencia Offline y Sincronización:** Almacenamiento local con indicador de pendiente (`sincronizado = 0`) y reintento automático mediante `NetworkMonitor`.
+* **Microservicio Spring Boot Backend:** Módulo Java/Kotlin independiente con JPA, H2 y Swagger UI.
+* **Navegación Adaptativa:** `NavigationSuiteScaffold` (*Bottom Bar* vs *Navigation Rail*).
+* **Identidad Visual:** Integración del logotipo oficial `off`.
+
+### 4. Arquitectura del Sistema
+Arquitectura distribuida cliente-servidor. La **App Android** (Jetpack Compose, MVVM, Retrofit) interactúa con el **Microservicio Spring Boot** (`backend/oftapp-backend`, H2, JPA) y APIs externas, aplicando el patrón *Offline-First*.
+
+### 5. Tipos de Informe Clínico
+* **Refracción Computarizada y Subjetiva**
+* **Tonometría Ocular**
+* **Fondo de Ojo Bilateral**
+* **Tomografía de Coherencia Óptica (OCT Macular)**
+* **Recetas Oftalmológicas**
+
+### 6. Endpoints del Microservicio Spring Boot (`http://localhost:8080`)
+* `GET /api/v1/examenes` (Lista todos los exámenes)
+* `POST /api/v1/examenes` (Registra un nuevo examen clínico)
+* `GET /api/v1/examenes/paciente/{rut}` (Filtra exámenes por RUT del paciente)
+
+### 7. API Externa Utilizada
+* **HAPI FHIR R4 Server** (`https://hapi.fhir.org/baseR4/`): Servidor estándar de interoperabilidad clínica para consulta en tiempo real de pacientes y observaciones.
+
+### 8. Instrucciones de Instalación de la APK Release
+1. Localizar el archivo ejecutable `app-release.apk` (ubicado en `app/release/`).
+2. Transferir el APK al dispositivo Android e instalarlo permitiendo orígenes desconocidos si el sistema lo requiere.
+3. La aplicación se instalará reconociendo el icono oficial `off`.
+
+### 9. Configuración de Accesibilidad
+* Cumplimiento estricto de **WCAG 2.2 AA**: Modos de alto contraste, reescalado de fuentes, zonas táctiles mínimas de 48x48 dp, etiquetas semánticas robustas para TalkBack y síntesis de voz en español con TextToSpeech.
+
+### 10. Pruebas Realizadas y Cobertura
+* **Pruebas Unitarias e UI:** Ejecutadas mediante **JUnit 5** (`junit-jupiter`, `ExampleJUnit5Test`, `LoginTest`, `LoginUITest`), acreditando un 100% de éxito en la suite de pruebas.
 
 ---
 
@@ -15,78 +67,31 @@ Aplicación móvil desarrollada en **Jetpack Compose** y **Kotlin** para la gest
 
 * **Lenguaje:** Kotlin 2.2.10
 * **UI Framework:** Jetpack Compose & Material Design 3 (Material3)
-* **Navegación & Adaptabilidad:** `NavigationSuiteScaffold` (Material 3 Adaptive: conversión automática entre *Bottom Bar* y *Navigation Rail* en tablets/horizontal).
-* **Autenticación en la Nube:** **Insforge Auth** (`dev.insforge:insforge-kotlin:0.1.7`) con fallback a SQLite local.
-* **Cliente HTTP & Servidor Clínico:** **Retrofit 2** (`com.squareup.retrofit2`) conectado al servidor público **HAPI FHIR R4**.
-* **Visualización de Imágenes Médicas:** **Coil 2.7.0** & **Telephoto 0.19.0** (Pinch-to-zoom, Pan 360° y doble toque en retinografías, topografías corneales y campimetrías).
-* **Renderizado de Informes PDF:** **Android PdfRenderer** en alta resolución con visor interactivo de pantalla completa.
-* **Accesibilidad & Síntesis de Voz:** Cumplimiento **WCAG 2.2 AA** (alto contraste, áreas táctiles mínimas de 48dp, TalkBack semántico) y **TextToSpeech (TTS)** con control interactivo (reproducir/detener).
-* **Persistencia Offline & Sync:** SQLite Local (`OftDatabase`) con tabla de sincronización pendiente (`sincronizado = 0`) y monitoreo de conectividad con `NetworkMonitor`.
-* **Backend Microservicio Spring Boot:** Módulo `backend/oftapp-backend` con **Spring Boot 3.2**, **Spring Data JPA**, **H2 Database** y documentación interactiva **Swagger / OpenAPI** (`/swagger-ui/index.html`).
-* **Elementos en Tiempo Real:** Reloj digital dinámico segundo a segundo (`RelojEnVivo`), badges de notificaciones y monitoreo de red.
-* **Pruebas Unitarias y UI:** **JUnit 5** (`junit-jupiter`), `LoginTest` y `LoginUITest`.
+* **Navegación & Adaptabilidad:** `NavigationSuiteScaffold` (Material 3 Adaptive).
+* **Autenticación en la Nube:** **Insforge Auth** (`dev.insforge:insforge-kotlin:0.1.7`).
+* **Cliente HTTP & Servidor Clínico:** **Retrofit 2** & **HAPI FHIR R4**.
+* **Visualización Médica:** **Coil 2.7.0** & **Telephoto 0.19.0** (Zoom & Pan).
+* **Renderizado PDF:** **Android PdfRenderer**.
+* **Accesibilidad:** **WCAG 2.2 AA**, **TextToSpeech (TTS)**.
+* **Persistencia Offline:** SQLite (`OftDatabase`) + `NetworkMonitor`.
+* **Microservicio Backend:** **Spring Boot 3.2**, **Spring Data JPA**, **H2 Database**, **Swagger / OpenAPI** (`/swagger-ui/index.html`).
+* **Pruebas:** **JUnit 5**.
 * **Gestor de Dependencias:** Gradle (Kotlin DSL).
-
----
-
-## 🚀 Características Principales (Actualizaciones 22 - 23 Noviembre)
-
-### 🔐 1. Autenticación Híbrida y Roles
-* Inicio de sesión y registro respaldados por **Insforge Auth** en la nube con fallback automático a **SQLite local** (`OftDatabase`).
-* Soporte para perfiles y roles con permisos diferenciados: *Tecnólogo/Técnico, Oftalmólogo, Paciente, Administrador*.
-
-### 🏥 2. Integración FHIR en Tiempo Real (HAPI FHIR R4)
-* Conexión remota mediante Retrofit 2 con el servidor estándar **HAPI FHIR R4**.
-* Sincronización automática de observaciones clínicas y recursos de pacientes directamente en la pantalla de exámenes.
-
-### 🖼️ 3. Visualización Avanzada de Informes PDF e Imágenes Médicas Táctiles
-* **Visor PDF (`PdfRenderer` & `VisorPdfDialog`):** Generación multipágina de alta calidad fuera del hilo principal con vista previa y modo pantalla completa.
-* **Imágenes Oftalmológicas Interactivas (Coil + Telephoto):** Inspección detallada de retinografías, mapas de topografía corneal y campimetrías con gestos multitáctiles de zoom (*pinch-to-zoom*), desplazamiento (*pan*) y reajuste con doble toque.
-
-### ♿ 4. Accesibilidad Universal WCAG 2.2 AA & Lectura por Voz (TextToSpeech)
-* **Criterios WCAG 2.2 AA:** Modo de alto contraste, tipografía reescalable hasta 200%, áreas de toque táctiles de al menos 48x48 dp y etiquetas semánticas para TalkBack.
-* **Síntesis de Voz Interactiva (TTS):** Botón con control de alternancia (reproducir/detener) que dicta las indicaciones, diagnósticos y resúmenes médicos en español.
-
-### 📴 5. Persistencia Offline & Sincronización Automática
-* Almacenamiento local SQLite (`OftDatabase`) para consultar exámenes e historiales sin conexión a internet.
-* Monitoreo dinámico con `NetworkMonitor` (`ConnectivityManager`) que sincroniza automáticamente registros pendientes cuando se recupera la red.
-
-### 🔔 6. Centro de Notificaciones y Componentes en Tiempo Real
-* **Modal de Notificaciones (`NotificacionesDialog`):** Indicador/badge numérico no leído (`9+` / `3`), filtro por categorías (*Exámenes, Recetas, Recordatorios, Sistema*) y opciones para marcar como leídas o borrar.
-* **Reloj Digital Clínico en Vivo (`RelojEnVivo`):** Reloj dinámico integrado en las cabeceras que actualiza hora, minutos y segundos segundo a segundo.
-
-### 📱 7. Diseño Adaptativo e Identidad Oficial (Logo `off`)
-* Migración del rol técnico a **`NavigationSuiteScaffold`**, adaptando la navegación entre *Bottom Bar* (celulares verticales) y *Navigation Rail* (tablets, plegables u horizontal).
-* Integración del logo e icono oficial de la app **`off`** en `app_logo.png` y todas las densidades de `mipmap-*`.
-
-### 💻 8. Microservicio Backend Spring Boot & Manual en PDF
-* Módulo backend en `backend/oftapp-backend` con Spring Boot 3.2, JPA, H2 y Swagger UI en `http://localhost:8080/swagger-ui/index.html`.
-* Script de automatización en Python (`generar_manual_pdf.py`) para generar el **Manual de Desarrollador en PDF** en el escritorio (`Manual_Dev_OftApp.pdf`).
 
 ---
 
 ## 💻 Arquitectura Backend (Spring Boot), Puertos y Ejecución
 
-El proyecto incluye un microservicio backend independiente ubicado en la carpeta `backend/oftapp-backend`.
-
-### 🔌 Puertos y Enlaces del Sistema
 * **Puerto Principal (`8080`):** Puerto HTTP del servidor Spring Boot.
 * **API REST:** `http://localhost:8080/api/v1/examenes`
-* **Documentación Interactiva (Swagger UI):** `http://localhost:8080/swagger-ui/index.html`
-* **Consola de Base de Datos (H2):** `http://localhost:8080/h2-console`
-  * *JDBC URL:* `jdbc:h2:mem:oftappdb`
-  * *User Name:* `sa`
-  * *Password:* `password`
+* **Swagger UI:** `http://localhost:8080/swagger-ui/index.html`
+* **Consola H2:** `http://localhost:8080/h2-console` (JDBC URL: `jdbc:h2:mem:oftappdb`, User: `sa`, Password: `password`).
 
 ### 🚀 Cómo Ejecutar el Servidor Spring Boot
-1. Abre tu terminal y navega a la carpeta del backend:
-   ```bash
-   cd backend/oftapp-backend
-   ```
-2. Ejecuta el comando de Gradle para compilar y arrancar el servidor:
-   * **En Windows (PowerShell/CMD):** `./gradlew bootRun`
-   * **En Mac / Linux:** `./gradlew bootRun`
-3. Una vez iniciado, podrás probar los endpoints directamente en el navegador con la interfaz de Swagger o consultar la base de datos H2 en tiempo real.
+```bash
+cd backend/oftapp-backend
+./gradlew bootRun
+```
 
 ---
 
