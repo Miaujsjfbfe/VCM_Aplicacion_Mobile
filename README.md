@@ -21,7 +21,7 @@ Aplicación móvil desarrollada en **Jetpack Compose** y **Kotlin** para la gest
 * **Visualización de Imágenes Médicas:** **Coil 2.7.0** & **Telephoto 0.19.0** (Pinch-to-zoom, Pan 360° y doble toque en retinografías, topografías corneales y campimetrías).
 * **Renderizado de Informes PDF:** **Android PdfRenderer** en alta resolución con visor interactivo de pantalla completa.
 * **Accesibilidad & Síntesis de Voz:** Cumplimiento **WCAG 2.2 AA** (alto contraste, áreas táctiles mínimas de 48dp, TalkBack semántico) y **TextToSpeech (TTS)** con control interactivo (reproducir/detener).
-* **Persistencia Offline & Sync:** SQLite Local (`OftDatabase`) con tabla de sincronización pendiente (`sincronizado = 0`) y monitoreo de conectividad con `NetworkMonitor`.
+* **Persistencia Offline & Sync:** SQLite Local (`OftDatabase`) con tabla de sincronización pendiente (`sincronizado = 0`) y monitoreo de conectividad dengan `NetworkMonitor`.
 * **Backend Microservicio Spring Boot:** Módulo `backend/oftapp-backend` con **Spring Boot 3.2**, **Spring Data JPA**, **H2 Database** y documentación interactiva **Swagger / OpenAPI** (`/swagger-ui/index.html`).
 * **Elementos en Tiempo Real:** Reloj digital dinámico segundo a segundo (`RelojEnVivo`), badges de notificaciones y monitoreo de red.
 * **Pruebas Unitarias y UI:** **JUnit 5** (`junit-jupiter`), `LoginTest` y `LoginUITest`.
@@ -62,6 +62,31 @@ Aplicación móvil desarrollada en **Jetpack Compose** y **Kotlin** para la gest
 ### 💻 8. Microservicio Backend Spring Boot & Manual en PDF
 * Módulo backend en `backend/oftapp-backend` con Spring Boot 3.2, JPA, H2 y Swagger UI en `http://localhost:8080/swagger-ui/index.html`.
 * Script de automatización en Python (`generar_manual_pdf.py`) para generar el **Manual de Desarrollador en PDF** en el escritorio (`Manual_Dev_OftApp.pdf`).
+
+---
+
+## 💻 Arquitectura Backend (Spring Boot), Puertos y Ejecución
+
+El proyecto incluye un microservicio backend independiente ubicado en la carpeta `backend/oftapp-backend`.
+
+### 🔌 Puertos y Enlaces del Sistema
+* **Puerto Principal (`8080`):** Puerto HTTP del servidor Spring Boot.
+* **API REST:** `http://localhost:8080/api/v1/examenes`
+* **Documentación Interactiva (Swagger UI):** `http://localhost:8080/swagger-ui/index.html`
+* **Consola de Base de Datos (H2):** `http://localhost:8080/h2-console`
+  * *JDBC URL:* `jdbc:h2:mem:oftappdb`
+  * *User Name:* `sa`
+  * *Password:* `password`
+
+### 🚀 Cómo Ejecutar el Servidor Spring Boot
+1. Abre tu terminal y navega a la carpeta del backend:
+   ```bash
+   cd backend/oftapp-backend
+   ```
+2. Ejecuta el comando de Gradle para compilar y arrancar el servidor:
+   * **En Windows (PowerShell/CMD):** `./gradlew bootRun`
+   * **En Mac / Linux:** `./gradlew bootRun`
+3. Una vez iniciado, podrás probar los endpoints directamente en el navegador con la interfaz de Swagger o consultar la base de datos H2 en tiempo real.
 
 ---
 
