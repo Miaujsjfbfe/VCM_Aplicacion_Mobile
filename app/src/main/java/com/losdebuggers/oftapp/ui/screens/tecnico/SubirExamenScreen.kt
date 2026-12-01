@@ -36,6 +36,9 @@ import com.losdebuggers.oftapp.ui.theme.*
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.losdebuggers.oftapp.data.ExamenDto
+import com.losdebuggers.oftapp.data.ExamenViewModel
 
 // Botón siguiente en su color azul base
 private val AzulOscuro = Color(0xFF064E5C)
@@ -109,9 +112,13 @@ private val medicosEncargados = listOf(
 @Composable
 fun SubirExamenScreen(
     onVolver: () -> Unit = {},
-    onFinalizado: () -> Unit = {}
+    onFinalizado: () -> Unit = {},
+    viewModel: ExamenViewModel = viewModel()
 ) {
+    val uiState by viewModel.state.collectAsState()
     var pasoActual by remember { mutableIntStateOf(0) }
+    //NUEVO
+
     var direccionAvance by remember { mutableIntStateOf(1) }
 
     var busquedaPaciente by remember { mutableStateOf("") }
@@ -357,6 +364,8 @@ fun SubirExamenScreen(
                             2 -> TarjetaPasoIndicaciones(
                                 indicaciones = indicacionesMedicas,
                                 sinIndicacionesMarcado = sinIndicacionesMarcado,
+                                cargando = uiState.cargando,
+                                error = uiState.error,
                                 onIndicacionesChange = { texto ->
                                     indicacionesMedicas = texto
                                     if (texto != MENSAJE_SIN_INDICACIONES) {
@@ -367,7 +376,20 @@ fun SubirExamenScreen(
                                     sinIndicacionesMarcado = true
                                     indicacionesMedicas = MENSAJE_SIN_INDICACIONES
                                 },
-                                onSubir = avanzar
+                                onSubir = {
+                                    viewModel.guardarExamen(
+                                        ExamenDto(
+                                            categoria = tipoSeleccionado,
+                                            titulo = "$tipoSeleccionado - $nombrePaciente",
+                                            indicacionesMedicas = indicacionesMedicas.ifBlank { MENSAJE_SIN_INDICACIONES },
+                                            medico = medicoSeleccionado,
+                                            fecha = fechaDocumento,
+                                            archivoPdf = nombreArchivo,
+                                            rutPaciente = rutPaciente
+                                        ),
+                                        onExito = avanzar
+                                    )
+                                }
                             )
 
                             else -> TarjetaExamenSubido(
@@ -910,6 +932,8 @@ private fun BoxScope.TarjetaPasoDocumento(
 private fun BoxScope.TarjetaPasoIndicaciones(
     indicaciones: String,
     sinIndicacionesMarcado: Boolean,
+    cargando: Boolean,
+    error: String?,
     onIndicacionesChange: (String) -> Unit,
     onMarcarSinIndicaciones: () -> Unit,
     onSubir: () -> Unit
@@ -974,10 +998,20 @@ private fun BoxScope.TarjetaPasoIndicaciones(
                 fontWeight = FontWeight.SemiBold
             )
         }
+
+        if (error != null) {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = error,
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 12.sp
+            )
+        }
     }
 
     Button(
         onClick = onSubir,
+        enabled = !cargando,
         modifier = Modifier.align(Alignment.BottomEnd),
         shape = RoundedCornerShape(50),
         colors = ButtonDefaults.buttonColors(
@@ -985,9 +1019,17 @@ private fun BoxScope.TarjetaPasoIndicaciones(
             contentColor = Color.White
         )
     ) {
-        Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+        if (cargando) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(18.dp),
+                color = Color.White,
+                strokeWidth = 2.dp
+            )
+        } else {
+            Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+        }
         Spacer(Modifier.width(6.dp))
-        Text("Subir examen", fontWeight = FontWeight.Bold)
+        Text(if (cargando) "Guardando..." else "Subir examen", fontWeight = FontWeight.Bold)
     }
 }
 

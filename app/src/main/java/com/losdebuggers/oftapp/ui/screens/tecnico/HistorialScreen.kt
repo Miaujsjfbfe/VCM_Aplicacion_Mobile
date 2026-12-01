@@ -1,6 +1,9 @@
 package com.losdebuggers.oftapp.ui.screens.tecnico
 
 import androidx.compose.foundation.BorderStroke
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.losdebuggers.oftapp.data.ExamenDto
+import com.losdebuggers.oftapp.data.ExamenViewModel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -44,6 +47,19 @@ private data class RegistroHistorialTecnico(
     val indicaciones: String,
     val sincronizado: Boolean = true
 )
+
+private fun ExamenDto.aRegistro() = RegistroHistorialTecnico(
+    id = "EX-$id",
+    paciente = titulo.substringAfter(" - ", ""),
+    rut = rutPaciente,
+    tipoDocumento = categoria,
+    fecha = fecha,
+    medico = medico,
+    archivoPdf = archivoPdf,
+    indicaciones = indicacionesMedicas,
+    sincronizado = true
+)
+
 
 private val historialDemoTecnico = listOf(
     RegistroHistorialTecnico(
@@ -103,14 +119,22 @@ private val filtrosHistorial = listOf(
 @Composable
 fun HistorialExamenesTecnicoScreen(
     onVolver: () -> Unit = {},
-    onSubirNuevo: () -> Unit = {}
+    onSubirNuevo: () -> Unit = {},
+    viewModel: ExamenViewModel = viewModel()
 ) {
+    val uiState by viewModel.state.collectAsState()
+    LaunchedEffect(Unit) { viewModel.cargarTodos() }
+
     var busqueda by remember { mutableStateOf("") }
     var filtroSeleccionado by remember { mutableStateOf("Todos") }
 
-    val registrosFiltrados = remember(busqueda, filtroSeleccionado) {
+    val registros = remember(uiState.examenes) {
+        uiState.examenes.map { it.aRegistro() }.sortedByDescending { it.id.substringAfter("-").toLongOrNull() ?: 0L }
+    }
+
+    val registrosFiltrados = remember(busqueda, filtroSeleccionado, registros) {
         val query = busqueda.trim()
-        historialDemoTecnico.filter { item ->
+        registros.filter { item ->
             val coincideFiltro = filtroSeleccionado == "Todos" ||
                     item.tipoDocumento.equals(filtroSeleccionado, ignoreCase = true)
             val coincideBusqueda = query.isEmpty() ||
@@ -165,7 +189,7 @@ fun HistorialExamenesTecnicoScreen(
                         color = Color.White
                     )
                     Text(
-                        text = "${registrosFiltrados.size} registro(s) simulados disponibles",
+                        text = if (uiState.cargando) "Cargando..." else "${registrosFiltrados.size} registro(s)",
                         fontSize = 12.sp,
                         color = Color.White.copy(alpha = 0.88f)
                     )
@@ -249,6 +273,15 @@ fun HistorialExamenesTecnicoScreen(
                     )
                 }
             }
+
+            if (uiState.error != null) {
+                Text(
+                    text = uiState.error ?: "",
+                    color = MaterialTheme.colorScheme.error,
+                    fontSize = 12.sp
+                )
+            }
+
 
             if (registrosFiltrados.isEmpty()) {
                 Card(

@@ -8,3 +8,7 @@ import org.springframework.stereotype.Repository
 interface ExamenRepository : JpaRepository<ExamenEntity, Long> {
     fun findByRutPaciente(rutPaciente: String): List<ExamenEntity>
 }
+
+
+
+
