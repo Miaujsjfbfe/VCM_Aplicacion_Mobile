@@ -21,7 +21,7 @@ Aplicación móvil desarrollada en **Jetpack Compose** y **Kotlin** para la gest
 * **Visualización de Imágenes Médicas:** **Coil 2.7.0** & **Telephoto 0.19.0** (Pinch-to-zoom, Pan 360° y doble toque en retinografías, topografías corneales y campimetrías).
 * **Renderizado de Informes PDF:** **Android PdfRenderer** en alta resolución con visor interactivo de pantalla completa.
 * **Accesibilidad & Síntesis de Voz:** Cumplimiento **WCAG 2.2 AA** (alto contraste, áreas táctiles mínimas de 48dp, TalkBack semántico) y **TextToSpeech (TTS)** con control interactivo (reproducir/detener).
-* **Persistencia Offline & Sync:** SQLite Local (`OftDatabase`) con tabla de sincronización pendiente (`sincronizado = 0`) y monitoreo de conectividad dengan `NetworkMonitor`.
+* **Persistencia Offline & Sync:** SQLite Local (`OftDatabase`) con tabla de sincronización pendiente (`sincronizado = 0`) y monitoreo de conectividad con `NetworkMonitor`.
 * **Backend Microservicio Spring Boot:** Módulo `backend/oftapp-backend` con **Spring Boot 3.2**, **Spring Data JPA**, **H2 Database** y documentación interactiva **Swagger / OpenAPI** (`/swagger-ui/index.html`).
 * **Elementos en Tiempo Real:** Reloj digital dinámico segundo a segundo (`RelojEnVivo`), badges de notificaciones y monitoreo de red.
 * **Pruebas Unitarias y UI:** **JUnit 5** (`junit-jupiter`), `LoginTest` y `LoginUITest`.
